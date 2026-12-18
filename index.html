@@ -391,10 +391,12 @@ a.zp:hover .zp-d,a.zp:hover .zp-go,a.zp:focus-visible .zp-d,a.zp:focus-visible .
 .okiwaku{fill:none;stroke:rgba(236,224,198,.3);stroke-width:1.2}
 .pt{fill:rgba(236,224,198,calc(.07 + var(--h,0)*.62));stroke:rgba(236,224,198,.38);stroke-width:1;stroke-linejoin:round;cursor:pointer;transition:fill .25s,stroke .2s;transform-box:fill-box;transform-origin:center;outline:none}
 .pt:hover,.pt:focus-visible{fill:rgba(236,224,198,calc(.3 + var(--h,0)*.5));stroke:var(--kami)}
-.pt.past{fill:#000;stroke:rgba(236,224,198,.55);stroke-width:1.2}
-.pt.past:hover,.pt.past:focus-visible{fill:#000;stroke:var(--kami)}
-.pt.plan{stroke:var(--shu);stroke-width:2.2;stroke-dasharray:5 4}
-.pt.live{fill:var(--shu);stroke:var(--kami);stroke-width:1.6;animation:akari-p 1.8s ease-in-out infinite}
+.pt.past{fill:var(--shu);stroke:rgba(236,224,198,.55);stroke-width:1.2}
+.pt.past:hover,.pt.past:focus-visible{fill:#e0462f;stroke:var(--kami)}
+.pt.plan,.pt.live{stroke:rgba(236,224,198,.38);stroke-width:1}
+.jp-inset{fill:none;stroke-linejoin:round;pointer-events:none;transform-box:fill-box;transform-origin:center}
+.jp-inset.under{stroke:#110d0a;stroke-width:5}
+.jp-inset.over{stroke:var(--shu);stroke-width:2.6;stroke-dasharray:6 4;stroke-linecap:round}
 @keyframes akari-p{50%{fill:#e8563b}}
 .pt.mine{stroke:var(--kami);stroke-width:3.2}
 .pt.thump{animation:thump .4s cubic-bezier(.2,1.6,.4,1)}
@@ -423,8 +425,8 @@ a.zp:hover .zp-d,a.zp:hover .zp-go,a.zp:focus-visible .zp-d,a.zp:focus-visible .
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--kami-dim)}
 .legend li{display:flex;align-items:center;gap:6px}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:2px}
-.legend .lp{background:#000;border:1px solid rgba(236,224,198,.55)}
-.legend .ll{background:var(--shu)}
+.legend .lp{background:var(--shu)}
+.legend .ll{border:2px dashed var(--shu);box-sizing:border-box}
 .legend .lh{background:rgba(236,224,198,.5);box-shadow:0 0 8px rgba(236,224,198,.7)}
 .shuin-chira{display:inline-block;margin-top:4px;padding:0;border:0;background:none;color:var(--shu);font:inherit;font-size:12.5px;font-weight:800;letter-spacing:.06em;cursor:pointer;text-align:left}
 .shuin-chira:hover{text-decoration:underline}
@@ -992,8 +994,13 @@ footer small{display:block;margin-top:8px;color:var(--kami-dim);font-size:12px;l
     else g.innerHTML='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="11"/>';
     marks.appendChild(g); }
   past.forEach(function(e){ if(tiles[e.pref]) tiles[e.pref].classList.add('past'); });
-  up.forEach(function(e){ if(tiles[e.pref]){ tiles[e.pref].classList.remove('past'); tiles[e.pref].classList.add('plan'); } });
-  live.forEach(function(e){ if(tiles[e.pref]){ tiles[e.pref].classList.remove('past','plan'); tiles[e.pref].classList.add('live'); } });
+  up.forEach(function(e){ if(tiles[e.pref]) tiles[e.pref].classList.add('plan'); });
+  live.forEach(function(e){ if(tiles[e.pref]) tiles[e.pref].classList.add('live'); });
+  /* 出没中・予定：県の少し内側を朱の点線で囲む（隣の県が朱に塗られていても見えるように、下に墨の線を敷く） */
+  var insetDone={};
+  live.concat(up).forEach(function(e){ var p=tiles[e.pref]; if(!p||insetDone[e.pref]) return; insetDone[e.pref]=1;
+    ['under','over'].forEach(function(c){ var q=document.createElementNS(NS,'path'); q.setAttribute('d',p.getAttribute('d')); q.setAttribute('class','jp-inset '+c);
+      q.style.transform='scale(.78)'; q.setAttribute('vector-effect','non-scaling-stroke'); marks.appendChild(q); }); });
   live.forEach(function(e){ mark(e.pref,'jp-live'); });
   var my=null; try{ my=localStorage.getItem('chindochu-wa-vote'); }catch(e){}
   var SAMPLE={'東京':3,'大阪':2,'福岡':1,'北海道':1};   // サーバーに届かないとき（Claude上の試作など）だけ使う見本

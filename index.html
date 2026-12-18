@@ -393,10 +393,10 @@ a.zp:hover .zp-d,a.zp:hover .zp-go,a.zp:focus-visible .zp-d,a.zp:focus-visible .
 .pt:hover,.pt:focus-visible{fill:rgba(236,224,198,calc(.3 + var(--h,0)*.5));stroke:var(--kami)}
 .pt.past{fill:var(--shu);stroke:rgba(236,224,198,.55);stroke-width:1.2}
 .pt.past:hover,.pt.past:focus-visible{fill:#e0462f;stroke:var(--kami)}
-.pt.plan,.pt.live{stroke:rgba(236,224,198,.38);stroke-width:1}
+.pt.plan,.pt.live{stroke:rgba(236,224,198,.15);stroke-width:1}
 .jp-inset{fill:none;stroke-linejoin:round;pointer-events:none;transform-box:fill-box;transform-origin:center}
-.jp-inset.under{stroke:#110d0a;stroke-width:7.5;opacity:.85}
-.jp-inset.over{stroke:var(--shu);stroke-width:3.4;stroke-dasharray:8 7;stroke-linecap:round}
+.jp-inset.under{display:none}
+.jp-inset.over{stroke:var(--shu);stroke-width:2.2;stroke-dasharray:5 3.5;stroke-linejoin:miter}
 @keyframes akari-p{50%{fill:#e8563b}}
 .pt.mine{stroke:var(--kami);stroke-width:3.2}
 .pt.thump{animation:thump .4s cubic-bezier(.2,1.6,.4,1)}
@@ -1009,9 +1009,9 @@ footer small{display:block;margin-top:8px;color:var(--kami-dim);font-size:12px;l
     return 'M'+s.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1)}).join('L')+'Z'; }
   var insetDone={};
   live.concat(up).forEach(function(e){ var p=tiles[e.pref]; if(!p||insetDone[e.pref]) return; insetDone[e.pref]=1;
-    var sd=smoothD(p.getAttribute('d'));
+    var sd=p.getAttribute('d');
     ['under','over'].forEach(function(c){ var q=document.createElementNS(NS,'path'); q.setAttribute('d',sd); q.setAttribute('class','jp-inset '+c);
-      q.style.transform='scale(.84)'; marks.appendChild(q); }); });
+      marks.appendChild(q); }); });
   live.forEach(function(e){ mark(e.pref,'jp-live'); });
   var my=null; try{ my=localStorage.getItem('chindochu-wa-vote'); }catch(e){}
   var SAMPLE={'東京':3,'大阪':2,'福岡':1,'北海道':1};   // サーバーに届かないとき（Claude上の試作など）だけ使う見本

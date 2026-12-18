@@ -1028,15 +1028,16 @@ footer small{display:block;margin-top:8px;color:var(--kami-dim);font-size:12px;l
       '<h3 title="'+esc(x.title)+'">'+esc(x.title)+'</h3>'+(x.excerpt?'<p>'+esc(x.excerpt)+'</p>':'')+'<span class="date">'+wareki(x.ts)+'</span><span class="go">'+(yt?'YouTubeで見る ↗':'noteで読む ↗')+'</span></a>'; }).join('');
   }
   renderLog(LOG);
-  function useList(raw){ var list=[]; (raw||[]).forEach(function(x){ x=x||{}; var k=x.kind==='youtube'?'youtube':'note';
-      if(x.url&&LOG_OK[k].test(x.url)&&x.ts) list.push({kind:k,title:String(x.title||''),url:x.url,ts:Number(x.ts),excerpt:x.excerpt?String(x.excerpt):''}); });
+  /* 新着（raw）と、ページに入っている過去の記録（LOG）を合わせて、同じURLは1つにまとめる */
+  function useList(raw){ var list=[], seen={}; (raw||[]).concat(LOG).forEach(function(x){ x=x||{}; var k=x.kind==='youtube'?'youtube':'note';
+      if(x.url&&!seen[x.url]&&LOG_OK[k].test(x.url)&&x.ts&&(seen[x.url]=1)) list.push({kind:k,title:String(x.title||''),url:x.url,ts:Number(x.ts),excerpt:x.excerpt?String(x.excerpt):''}); });
     list.sort(function(a,b){return b.ts-a.ts}); if(list.length) renderLog(list.slice(0,9)); return list.length; }
   function fromDb(){ if(window.claude&&claude.use) claude.use('db').then(function(db){ if(!db) return;
     db.collection('log').orderBy('ts','desc').limit(9).onSnapshot(function(snap){ useList(snap.docs.map(function(d){return d.data()})); },function(){});
   }).catch(function(){}); }
   /* 公開サイト（Netlify）では /api/log が note と YouTube の新着を直接読んでくる。使えない場所（Claude上の試作）ではデータベースを読む */
   if(window.fetch) fetch('/api/log',{headers:{accept:'application/json'}}).then(function(r){ return r.ok?r.json():null; })
-    .then(function(d){ if(!(d&&useList(d.items))) fromDb(); }).catch(fromDb);
+    .then(function(d){ if(d&&d.items&&d.items.length) useList(d.items); else fromDb(); }).catch(fromDb);
   else fromDb();
 })();
 </script>

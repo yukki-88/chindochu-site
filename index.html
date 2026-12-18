@@ -395,8 +395,8 @@ a.zp:hover .zp-d,a.zp:hover .zp-go,a.zp:focus-visible .zp-d,a.zp:focus-visible .
 .pt.past:hover,.pt.past:focus-visible{fill:#e0462f;stroke:var(--kami)}
 .pt.plan,.pt.live{stroke:rgba(236,224,198,.38);stroke-width:1}
 .jp-inset{fill:none;stroke-linejoin:round;pointer-events:none;transform-box:fill-box;transform-origin:center}
-.jp-inset.under{stroke:#110d0a;stroke-width:5}
-.jp-inset.over{stroke:var(--shu);stroke-width:2.6;stroke-dasharray:6 4;stroke-linecap:round}
+.jp-inset.under{stroke:#110d0a;stroke-width:7.5;opacity:.85}
+.jp-inset.over{stroke:var(--shu);stroke-width:3.4;stroke-dasharray:8 7;stroke-linecap:round}
 @keyframes akari-p{50%{fill:#e8563b}}
 .pt.mine{stroke:var(--kami);stroke-width:3.2}
 .pt.thump{animation:thump .4s cubic-bezier(.2,1.6,.4,1)}
@@ -997,10 +997,21 @@ footer small{display:block;margin-top:8px;color:var(--kami-dim);font-size:12px;l
   up.forEach(function(e){ if(tiles[e.pref]) tiles[e.pref].classList.add('plan'); });
   live.forEach(function(e){ if(tiles[e.pref]) tiles[e.pref].classList.add('live'); });
   /* 出没中・予定：県の少し内側を朱の点線で囲む（隣の県が朱に塗られていても見えるように、下に墨の線を敷く） */
+  /* 点線用に県の輪郭を間引いて丸める（細かい海岸線で点線がガタつかないように） */
+  function smoothD(d){ var nums=(d.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number), pts=[];
+    for(var i=0;i+1<nums.length;i+=2) pts.push([nums[i],nums[i+1]]);
+    if(pts.length<4) return d;
+    function dp(a,eps){ if(a.length<3) return a; var A=a[0],B=a[a.length-1],mx=0,ix=0,dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy)||1;
+      for(var i=1;i<a.length-1;i++){ var dd=Math.abs(dy*a[i][0]-dx*a[i][1]+B[0]*A[1]-B[1]*A[0])/L; if(dd>mx){mx=dd;ix=i;} }
+      if(mx>eps){ var l=dp(a.slice(0,ix+1),eps), r=dp(a.slice(ix),eps); return l.slice(0,-1).concat(r); } return [A,B]; }
+    var mid=Math.floor(pts.length/2), s=dp(pts.slice(0,mid+1),5).slice(0,-1).concat(dp(pts.slice(mid).concat([pts[0]]),5).slice(0,-1));
+    for(var k=0;k<2;k++){ var n=[]; for(var j=0;j<s.length;j++){ var P=s[j],Q=s[(j+1)%s.length]; n.push([P[0]*.75+Q[0]*.25,P[1]*.75+Q[1]*.25],[P[0]*.25+Q[0]*.75,P[1]*.25+Q[1]*.75]); } s=n; }
+    return 'M'+s.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1)}).join('L')+'Z'; }
   var insetDone={};
   live.concat(up).forEach(function(e){ var p=tiles[e.pref]; if(!p||insetDone[e.pref]) return; insetDone[e.pref]=1;
-    ['under','over'].forEach(function(c){ var q=document.createElementNS(NS,'path'); q.setAttribute('d',p.getAttribute('d')); q.setAttribute('class','jp-inset '+c);
-      q.style.transform='scale(.78)'; q.setAttribute('vector-effect','non-scaling-stroke'); marks.appendChild(q); }); });
+    var sd=smoothD(p.getAttribute('d'));
+    ['under','over'].forEach(function(c){ var q=document.createElementNS(NS,'path'); q.setAttribute('d',sd); q.setAttribute('class','jp-inset '+c);
+      q.style.transform='scale(.84)'; marks.appendChild(q); }); });
   live.forEach(function(e){ mark(e.pref,'jp-live'); });
   var my=null; try{ my=localStorage.getItem('chindochu-wa-vote'); }catch(e){}
   var SAMPLE={'東京':3,'大阪':2,'福岡':1,'北海道':1};   // サーバーに届かないとき（Claude上の試作など）だけ使う見本
